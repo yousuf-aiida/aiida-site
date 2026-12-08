@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="120" viewBox="0 0 520 120" role="img" aria-labelledby="title desc">
+  <title id="title">Department of Education</title>
+  <desc id="desc">Name identifier for the Australian Department of Education.</desc>
+  <rect width="520" height="120" fill="none"/>
+  <text x="260" y="42" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="700" letter-spacing="3" fill="#8a1538">AUSTRALIAN GOVERNMENT</text>
+  <text x="260" y="78" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600" fill="#0f2744">Department of</text>
+  <text x="260" y="105" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="34" font-weight="700" fill="#0f2744">Education</text>
+</svg>

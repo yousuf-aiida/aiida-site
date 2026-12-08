@@ -1,0 +1,17 @@
+/*
+Theme Name:        AIIDA
+Theme URI:         https://aiida.com.au
+Author:            AIIDA
+Author URI:        https://aiida.com.au
+Description:       Custom WordPress theme for AIIDA — AI-augmented ICT consulting and managed services across cybersecurity, cloud, data, and software engineering for NSW Government and enterprise. Includes custom post types for Services, Industries, and Case Studies.
+Version:            1.0.0
+Requires at least:  6.0
+Requires PHP:       7.4
+Text Domain:        aiida
+Tags:               custom-colors, custom-logo, custom-menu, featured-images, threaded-comments, translation-ready
+
+This is the required WordPress stylesheet header. The theme's actual design
+CSS lives in assets/css/style.css and is enqueued via functions.php so it can
+be organised into logical, reusable sections (see that file for the full
+design-token driven stylesheet).
+*/

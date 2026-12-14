@@ -1,0 +1,8 @@
+{
+  "name": "aiida-site",
+  "private": true,
+  "description": "Static export of aiida.com.au with a Vercel function for the contact form",
+  "dependencies": {
+    "@vercel/blob": "2.9.0"
+  }
+}

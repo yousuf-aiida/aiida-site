@@ -9,10 +9,16 @@
 //   M365_CLIENT_SECRET  App registration client secret
 //   MAIL_FROM           Mailbox the app is allowed to send as, e.g. info@aiida.com.au
 //   MAIL_TO             Where enquiries are delivered (comma-separated allowed), e.g. info@aiida.com.au
+// Also used:
+//   BLOB_READ_WRITE_TOKEN  Set automatically by the connected private Blob store
+//                          "aiida-contact-submissions" (Sydney). Every valid enquiry is
+//                          saved there, so nothing is lost even if email is not configured.
 // Optional:
 //   ALLOWED_ORIGINS     Comma-separated extra origins allowed to post (defaults below)
 
 'use strict';
+
+const { put } = require('@vercel/blob');
 
 const DEFAULT_ORIGINS = ['https://aiida.com.au', 'https://www.aiida.com.au'];
 
@@ -136,9 +142,11 @@ module.exports = async function handler(req, res) {
     return fail(res, 403, 'Request not allowed.');
   }
 
-  const required = ['M365_TENANT_ID', 'M365_CLIENT_ID', 'M365_CLIENT_SECRET', 'MAIL_FROM', 'MAIL_TO'];
-  if (required.some(k => !process.env[k])) {
-    console.error('contact: missing configuration');
+  const emailReady = ['M365_TENANT_ID', 'M365_CLIENT_ID', 'M365_CLIENT_SECRET', 'MAIL_FROM', 'MAIL_TO']
+    .every(k => process.env[k]);
+  const storeReady = Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+  if (!emailReady && !storeReady) {
+    console.error('contact: no delivery method configured');
     return fail(res, 500, 'The form is temporarily unavailable. Please email info@aiida.com.au.');
   }
 
@@ -187,10 +195,34 @@ ${rows}
 <p style="color:#666;font-size:12px">Reply to this email to respond directly to the sender.</p>
 </div>`;
 
-  try {
-    await sendMail(subject, html, data.email);
-  } catch (err) {
-    console.error('contact: send failed', err && err.message);
+  let emailed = false;
+  if (emailReady) {
+    try {
+      await sendMail(subject, html, data.email);
+      emailed = true;
+    } catch (err) {
+      console.error('contact: send failed', err && err.message);
+    }
+  }
+
+  let stored = false;
+  if (storeReady) {
+    const now = new Date();
+    const record = { receivedAt: now.toISOString(), source, subject, emailed, ...data };
+    const day = now.toISOString().slice(0, 10);
+    try {
+      await put(`submissions/${day}/${now.toISOString().replace(/[:.]/g, '-')}.json`, JSON.stringify(record, null, 2), {
+        access: 'private',
+        contentType: 'application/json',
+        addRandomSuffix: true,
+      });
+      stored = true;
+    } catch (err) {
+      console.error('contact: store failed', err && err.message);
+    }
+  }
+
+  if (!emailed && !stored) {
     return fail(res, 502, 'Sorry, we could not send your message. Please email info@aiida.com.au.');
   }
 

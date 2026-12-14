@@ -318,7 +318,7 @@
     --------------------------------------------------------------- */
     (function () {
         var form = document.getElementById('aiida-contact-form');
-        if (!form || !window.aiidaAjax) return;
+        if (!form) return;
 
         var statusEl = form.querySelector('.contact-form__status');
         var submitBtn = form.querySelector('button[type="submit"]');
@@ -338,18 +338,20 @@
                 return;
             }
 
-            var formData = new FormData(form);
-            formData.append('action', 'aiida_submit_contact');
-            formData.append('nonce', window.aiidaAjax.nonce);
+            var payload = {};
+            new FormData(form).forEach(function (value, key) {
+                if (key !== 'aiida_contact_nonce' && key !== '_wp_http_referer') payload[key] = value;
+            });
 
             setSubmitting(true);
             statusEl.textContent = 'Submitting your message…';
             statusEl.classList.remove('is-error', 'is-success');
 
-            fetch(window.aiidaAjax.url, {
+            fetch('/api/contact', {
                     method: 'POST',
                     credentials: 'same-origin',
-                    body: formData
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
                 })
                 .then(function (response) {
                     return response.json();
